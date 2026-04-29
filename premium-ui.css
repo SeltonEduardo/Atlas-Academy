@@ -1,0 +1,1537 @@
+/* ════════════════════════════════════════════════════════════════
+   ATLAS ACADEMY — PREMIUM UI LAYER 2026
+   Arquivo: premium-ui.css
+   Drop DEPOIS de style.css e mobile-responsive.css no <head>:
+     <link rel="stylesheet" href="premium-ui.css">
+
+   ✅ Zero override destrutivo — apenas aprimora o existente
+   ✅ Micro-animações de entrada, hover, feedback
+   ✅ Loading skeletons com shimmer
+   ✅ Empty states premium com ilustrações SVG inline
+   ✅ Consistência visual em todos os componentes
+   ✅ Light-theme compatível via variáveis CSS
+════════════════════════════════════════════════════════════════ */
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 0 — VARIÁVEIS DE ANIMAÇÃO GLOBAIS
+════════════════════════════════════════════════════════════════ */
+:root {
+  --anim-enter:    0.38s cubic-bezier(.22,1,.36,1);
+  --anim-spring:   0.44s cubic-bezier(.34,1.56,.64,1);
+  --anim-smooth:   0.26s cubic-bezier(.4,0,.2,1);
+  --anim-snap:     0.18s cubic-bezier(.4,0,1,1);
+
+  /* Skeleton */
+  --skel-base:     rgba(255,255,255,0.04);
+  --skel-shine:    rgba(255,255,255,0.09);
+  --skel-radius:   8px;
+}
+[data-theme="light"] {
+  --skel-base:  rgba(0,0,0,0.06);
+  --skel-shine: rgba(255,255,255,0.80);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 1 — ANIMAÇÕES DE ENTRADA DE VIEW
+════════════════════════════════════════════════════════════════ */
+@keyframes viewEnter {
+  from { opacity: 0; transform: translateY(18px); filter: blur(2px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.view.active {
+  animation: viewEnter var(--anim-enter) both;
+}
+
+/* Stagger nos filhos diretos da view */
+.view.active > * {
+  animation: viewEnter var(--anim-enter) both;
+}
+.view.active > *:nth-child(1) { animation-delay: 0.02s; }
+.view.active > *:nth-child(2) { animation-delay: 0.06s; }
+.view.active > *:nth-child(3) { animation-delay: 0.10s; }
+.view.active > *:nth-child(4) { animation-delay: 0.14s; }
+.view.active > *:nth-child(5) { animation-delay: 0.18s; }
+
+/* Stagger nos stat cards */
+@keyframes statCardEnter {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+.stats-row .stat-card {
+  animation: statCardEnter var(--anim-enter) both;
+}
+.stats-row .stat-card:nth-child(1) { animation-delay: 0.06s; }
+.stats-row .stat-card:nth-child(2) { animation-delay: 0.10s; }
+.stats-row .stat-card:nth-child(3) { animation-delay: 0.14s; }
+.stats-row .stat-card:nth-child(4) { animation-delay: 0.18s; }
+
+/* Stagger nos cards do grid */
+@keyframes cardEnter {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: none; }
+}
+.grid-3 > *,
+.grid-2 > * {
+  animation: cardEnter var(--anim-enter) both;
+}
+.grid-3 > *:nth-child(1), .grid-2 > *:nth-child(1) { animation-delay: 0.08s; }
+.grid-3 > *:nth-child(2), .grid-2 > *:nth-child(2) { animation-delay: 0.13s; }
+.grid-3 > *:nth-child(3), .grid-2 > *:nth-child(3) { animation-delay: 0.18s; }
+.grid-3 > *:nth-child(4), .grid-2 > *:nth-child(4) { animation-delay: 0.22s; }
+
+/* Respeitar preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay:    0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 2 — CARDS — REFINAMENTO DE PROFUNDIDADE
+════════════════════════════════════════════════════════════════ */
+
+/* Linha de gradiente no topo do card (já existe no original, turbinada) */
+.card::before {
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(255,255,255,0.07) 30%,
+    rgba(255,255,255,0.10) 50%,
+    rgba(255,255,255,0.07) 70%,
+    transparent);
+  transition: opacity var(--anim-smooth);
+  opacity: 0.6;
+}
+.card:hover::before { opacity: 1; }
+
+/* Brilho sutil no canto superior direito */
+.card::after {
+  content: '';
+  position: absolute; top: 0; right: 0;
+  width: 120px; height: 120px;
+  background: radial-gradient(circle at 100% 0%,
+    rgba(var(--accent-rgb),0.05) 0%, transparent 60%);
+  pointer-events: none; border-radius: inherit;
+  opacity: 0; transition: opacity var(--anim-smooth);
+}
+.card:hover::after { opacity: 1; }
+
+/* Card hover — lift mais expressivo */
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 60px rgba(0,0,0,0.55),
+    0 4px 12px rgba(0,0,0,0.35),
+    0 0 0 1px rgba(255,255,255,0.06);
+}
+[data-theme="light"] .card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 12px 40px rgba(0,0,0,0.10),
+    0 2px 8px rgba(0,0,0,0.07),
+    0 0 0 1px rgba(0,0,0,0.05);
+}
+
+/* Card header — ícone com micro-bounce no hover */
+.card:hover .card-title i {
+  animation: iconBounce 0.4s var(--anim-spring);
+}
+@keyframes iconBounce {
+  0%   { transform: scale(1)    rotate(0deg); }
+  40%  { transform: scale(1.25) rotate(-8deg); }
+  70%  { transform: scale(0.95) rotate(3deg); }
+  100% { transform: scale(1)    rotate(0deg); }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 3 — STAT CARDS — COUNTERS + GLOW
+════════════════════════════════════════════════════════════════ */
+
+/* Shine sweep no hover */
+.stat-card {
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -75%;
+  width: 50%; height: 200%;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgba(255,255,255,0.055) 50%,
+    transparent 60%
+  );
+  transform: skewX(-20deg);
+  transition: left 0.6s var(--anim-smooth);
+  pointer-events: none;
+}
+.stat-card:hover::after { left: 130%; }
+
+/* Ícone bounce nos stat cards */
+.stat-card:hover .stat-icon {
+  transform: scale(1.15) rotate(-4deg);
+}
+
+/* Valor numérico — animação de contagem via CSS */
+.stat-value {
+  transition: color var(--anim-smooth);
+}
+.stat-card:hover .stat-value {
+  color: var(--accent);
+}
+
+/* Linha colorida no topo específica por tipo */
+.stat-card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  opacity: 0; transition: opacity var(--anim-smooth);
+}
+.stat-card:hover::before { opacity: 1; }
+.stat-card:has(.stat-icon.green)::before  { background: linear-gradient(90deg, transparent, rgba(74,222,128,0.5), transparent); }
+.stat-card:has(.stat-icon.blue)::before   { background: linear-gradient(90deg, transparent, rgba(56,189,248,0.5), transparent); }
+.stat-card:has(.stat-icon.orange)::before { background: linear-gradient(90deg, transparent, rgba(245,158,11,0.5), transparent); }
+.stat-card:has(.stat-icon.red)::before    { background: linear-gradient(90deg, transparent, rgba(244,63,94,0.5), transparent); }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 4 — HEADER — GLASSMORPHISM APRIMORADO
+════════════════════════════════════════════════════════════════ */
+.app-header {
+  background: rgba(5,10,15,0.80);
+  backdrop-filter: blur(28px) saturate(1.6) brightness(1.05);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6) brightness(1.05);
+  border-bottom: 1px solid rgba(255,255,255,0.055);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,0.04),
+    0 6px 32px rgba(0,0,0,0.35),
+    inset 0 1px 0 rgba(255,255,255,0.03);
+}
+[data-theme="light"] .app-header {
+  background: rgba(240,245,250,0.88);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.8), 0 4px 20px rgba(0,0,0,0.06);
+}
+
+/* Logo icon — rotação suave no hover */
+.header-logo-icon {
+  transition: transform var(--anim-spring), box-shadow var(--anim-smooth);
+}
+.header-logo-icon:hover {
+  transform: rotate(-6deg) scale(1.12);
+  box-shadow: 0 4px 20px rgba(var(--accent-rgb),0.5);
+}
+
+/* Nav item — underline animado mais rico */
+.topnav-item {
+  position: relative;
+  overflow: hidden;
+}
+.topnav-item::after {
+  content: '';
+  position: absolute; bottom: 0; left: 50%;
+  width: 0; height: 2px;
+  background: var(--accent);
+  border-radius: 99px;
+  transition: width var(--anim-smooth), left var(--anim-smooth);
+}
+.topnav-item.active::after,
+.topnav-item:hover::after {
+  width: 60%; left: 20%;
+}
+.topnav-item.active::after { width: 70%; left: 15%; }
+
+/* Ripple nos nav items */
+.topnav-item::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(var(--accent-rgb),0.12), transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+  border-radius: var(--radius-sm);
+}
+.topnav-item:active::before { opacity: 1; }
+
+/* Theme / keyboard buttons — spin/bounce */
+.theme-btn {
+  transition: all var(--anim-smooth);
+}
+.theme-btn:hover {
+  transform: rotate(20deg) scale(1.08);
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.2), 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 5 — BOTÕES — RIPPLE + FEEDBACK
+════════════════════════════════════════════════════════════════ */
+
+/* Ripple effect universal */
+.btn, .pomo-btn, .ob-next, .ob-skip, .msave, .mcancel {
+  position: relative;
+  overflow: hidden;
+}
+.btn::before, .pomo-btn::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at var(--rx,50%) var(--ry,50%),
+    rgba(255,255,255,0.18) 0%, transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.btn:active::before, .pomo-btn:active::before { opacity: 1; }
+
+/* Primary button — shimmer sweep */
+.btn-primary::after,
+.msave::after,
+.pomo-btn.start::after {
+  content: '';
+  position: absolute;
+  top: -50%; left: -80%;
+  width: 40%; height: 200%;
+  background: linear-gradient(105deg,
+    transparent 30%,
+    rgba(255,255,255,0.22) 50%,
+    transparent 70%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0.55s var(--anim-smooth);
+}
+.btn-primary:hover::after,
+.msave:hover::after,
+.pomo-btn.start:hover::after {
+  left: 130%;
+}
+
+/* Active press feedback */
+.btn:active    { transform: scale(0.97) !important; }
+.btn-sm:active { transform: scale(0.95) !important; }
+
+/* btn-icon — spin suave */
+.btn-icon {
+  transition: all var(--anim-smooth);
+}
+.btn-icon:hover {
+  transform: scale(1.12) rotate(8deg);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 6 — HABIT ITEMS — MICRO-ANIMAÇÕES
+════════════════════════════════════════════════════════════════ */
+
+/* Entrada dos items */
+@keyframes habitItemIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to   { opacity: 1; transform: none; }
+}
+.habit-item {
+  animation: habitItemIn var(--anim-enter) both;
+  transition:
+    background var(--anim-smooth),
+    transform var(--anim-smooth),
+    opacity var(--anim-smooth);
+}
+/* Stagger por posição */
+.habit-item:nth-child(1)  { animation-delay: 0.03s; }
+.habit-item:nth-child(2)  { animation-delay: 0.06s; }
+.habit-item:nth-child(3)  { animation-delay: 0.09s; }
+.habit-item:nth-child(4)  { animation-delay: 0.12s; }
+.habit-item:nth-child(5)  { animation-delay: 0.15s; }
+.habit-item:nth-child(6)  { animation-delay: 0.18s; }
+.habit-item:nth-child(7)  { animation-delay: 0.21s; }
+.habit-item:nth-child(8)  { animation-delay: 0.24s; }
+.habit-item:nth-child(n+9){ animation-delay: 0.27s; }
+
+/* Checkbox — spring animation */
+.hchk {
+  transition: all var(--anim-spring) !important;
+}
+.hchk:hover {
+  transform: scale(1.18) rotate(4deg);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.12);
+}
+.hchk:active {
+  transform: scale(0.88) !important;
+}
+
+/* Check completado — pop */
+@keyframes checkPop {
+  0%   { transform: scale(0.7) rotate(-10deg); }
+  50%  { transform: scale(1.22) rotate(4deg); }
+  75%  { transform: scale(0.94) rotate(-2deg); }
+  100% { transform: scale(1)    rotate(0deg); }
+}
+.habit-item.done .hchk {
+  animation: checkPop 0.4s var(--anim-spring);
+}
+
+/* Streak badge pulse quando > 7 */
+.streak-badge {
+  animation: none;
+  transition: all var(--anim-smooth);
+}
+.habit-item:hover .streak-badge {
+  transform: scale(1.06);
+  box-shadow: 0 2px 8px rgba(245,158,11,0.3);
+}
+
+/* Item done — fade + strike suave */
+.habit-item.done {
+  transition: opacity 0.4s var(--anim-smooth);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 7 — TASK ITEMS — MICRO-ANIMAÇÕES
+════════════════════════════════════════════════════════════════ */
+
+@keyframes taskItemIn {
+  from { opacity: 0; transform: translateX(-10px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+.task-item {
+  animation: taskItemIn var(--anim-enter) both;
+  transition:
+    background var(--anim-smooth),
+    transform var(--anim-smooth),
+    opacity var(--anim-smooth),
+    border-color var(--anim-smooth);
+}
+.task-item:nth-child(1)  { animation-delay: 0.03s; }
+.task-item:nth-child(2)  { animation-delay: 0.06s; }
+.task-item:nth-child(3)  { animation-delay: 0.09s; }
+.task-item:nth-child(4)  { animation-delay: 0.12s; }
+.task-item:nth-child(5)  { animation-delay: 0.15s; }
+.task-item:nth-child(n+6){ animation-delay: 0.18s; }
+
+/* Hover — slide right sutil */
+.task-item:hover {
+  background: rgba(var(--accent-rgb),0.025);
+  transform: translateX(3px);
+  border-left: 2px solid rgba(var(--accent-rgb),0.2);
+  padding-left: 16px;
+}
+.task-item.overdue:hover {
+  border-left-color: rgba(244,63,94,0.5);
+}
+
+/* tcheck — spring */
+.tcheck {
+  transition: all var(--anim-spring) !important;
+}
+.tcheck:hover {
+  transform: scale(1.18) rotate(4deg);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.12);
+}
+.tcheck:active { transform: scale(0.85) !important; }
+
+/* Done check pop */
+.task-item.done .tcheck {
+  animation: checkPop 0.38s var(--anim-spring);
+}
+
+/* Tags — hover glow */
+.ttag {
+  transition: all var(--anim-smooth);
+}
+.task-item:hover .ttag {
+  transform: scale(1.04);
+}
+
+/* Priority badge pulse */
+.tprio {
+  position: relative;
+  overflow: hidden;
+}
+.tprio::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: rgba(244,63,94,0.08);
+  border-radius: inherit;
+  animation: urgentPulse 2s ease-in-out infinite;
+}
+@keyframes urgentPulse {
+  0%, 100% { opacity: 0; }
+  50%       { opacity: 1; }
+}
+
+/* Delete button — slide in */
+.task-del, .habit-del {
+  transition: opacity var(--anim-smooth), color var(--anim-smooth), transform var(--anim-smooth) !important;
+  transform: translateX(4px);
+}
+.task-item:hover .task-del,
+.habit-item:hover .habit-del {
+  opacity: 1 !important;
+  transform: translateX(0);
+}
+.task-del:hover, .habit-del:hover {
+  transform: scale(1.15) rotate(8deg) !important;
+  color: var(--accent3) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 8 — PROGRESS BAR — ANIMAÇÃO DE ENTRADA
+════════════════════════════════════════════════════════════════ */
+
+@keyframes progressFill {
+  from { width: 0 !important; }
+}
+.progress-fill {
+  animation: progressFill 0.9s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay: 0.3s;
+}
+
+/* Shimmer na progress bar */
+.progress-fill::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    rgba(255,255,255,0.25) 50%,
+    transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmerProgress 2.5s ease-in-out infinite;
+}
+.progress-fill { position: relative; overflow: hidden; }
+@keyframes shimmerProgress {
+  0%   { background-position: -200% 0; }
+  100% { background-position:  200% 0; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 9 — WEEK TABLE — CÉLULAS + CHECKBOXES
+════════════════════════════════════════════════════════════════ */
+
+/* wchk — spring */
+.wchk {
+  transition: all var(--anim-spring) !important;
+}
+.wchk:hover {
+  transform: scale(1.2) rotate(6deg);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb),0.12);
+}
+.wchk:active { transform: scale(0.82) !important; }
+.wchk.checked {
+  animation: checkPop 0.36s var(--anim-spring);
+}
+
+/* Row hover no notion-db */
+.notion-db tbody tr {
+  transition: background var(--anim-smooth);
+}
+.notion-db tbody tr:hover {
+  background: rgba(var(--accent-rgb),0.02) !important;
+}
+
+/* Hoje — borda verde animada */
+.ndb-today td:first-child::before {
+  animation: todayPulse 2.5s ease-in-out infinite;
+}
+@keyframes todayPulse {
+  0%, 100% { box-shadow: none; }
+  50%       { box-shadow: 2px 0 10px rgba(var(--accent-rgb),0.35); }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 10 — POMODORO — EFEITOS
+════════════════════════════════════════════════════════════════ */
+
+/* Ring glow pulsando quando rodando */
+.pomo-ring-fill {
+  transition: stroke-dashoffset 1s linear, stroke 0.4s var(--anim-smooth), filter 0.4s !important;
+}
+
+/* Glow animado no ring quando ativo */
+@keyframes ringGlow {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(13,215,129,0.35)); }
+  50%       { filter: drop-shadow(0 0 14px rgba(13,215,129,0.65)); }
+}
+.pomo-ring-fill:not(.break) {
+  animation: ringGlow 2s ease-in-out infinite;
+}
+@keyframes ringGlowBreak {
+  0%, 100% { filter: drop-shadow(0 0 6px rgba(56,189,248,0.35)); }
+  50%       { filter: drop-shadow(0 0 14px rgba(56,189,248,0.65)); }
+}
+.pomo-ring-fill.break {
+  animation: ringGlowBreak 2s ease-in-out infinite;
+}
+
+/* Timer label — pulsa enquanto correndo */
+.pomo-running-pulse {
+  animation: timerPulse 1.2s ease-in-out infinite !important;
+}
+@keyframes timerPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%       { opacity: 0.75; transform: scale(1.03); }
+}
+
+/* Pomo tab — active pill */
+.pomo-tab {
+  transition: all var(--anim-smooth);
+  border-radius: var(--radius-sm);
+}
+.pomo-tab.active {
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.05);
+}
+.pomo-tab:hover:not(.active) {
+  background: rgba(var(--accent-rgb),0.05);
+  color: var(--text);
+}
+
+/* Sessões counter — fade in */
+@keyframes sessionsBump {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3) translateY(-3px); color: var(--accent); }
+  100% { transform: scale(1); }
+}
+.pomo-sessions.bump {
+  animation: sessionsBump 0.5s var(--anim-spring);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 11 — QUICK ADD PANEL
+════════════════════════════════════════════════════════════════ */
+
+/* Tab indicator deslizante */
+.qa-tabs {
+  position: relative;
+}
+.qa-tab {
+  position: relative;
+  transition: color var(--anim-smooth), background var(--anim-smooth) !important;
+}
+.qa-tab::after {
+  content: '';
+  position: absolute; bottom: -1px; left: 0; right: 0;
+  height: 2px; background: var(--accent);
+  border-radius: 2px 2px 0 0;
+  transform: scaleX(0);
+  transition: transform var(--anim-spring);
+  transform-origin: center;
+}
+.qa-tab.active::after { transform: scaleX(1); }
+.qa-tab:hover:not(.active)::after { transform: scaleX(0.4); opacity: 0.4; }
+
+/* qa-input — borda animada */
+.qa-input {
+  transition: all var(--anim-smooth) !important;
+}
+.qa-input:focus {
+  transform: none;
+  border-color: rgba(var(--accent-rgb),0.45) !important;
+  box-shadow:
+    0 0 0 3px rgba(var(--accent-rgb),0.09),
+    0 4px 16px rgba(0,0,0,0.15) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 12 — MODAL — ENTRADA APRIMORADA
+════════════════════════════════════════════════════════════════ */
+
+.modal-overlay {
+  transition: opacity 0.22s var(--anim-smooth) !important;
+}
+.modal {
+  transition: transform 0.36s var(--anim-spring), opacity 0.22s !important;
+  will-change: transform;
+}
+.modal-overlay:not(.open) .modal {
+  opacity: 0;
+  transform: translateY(28px) scale(0.93) !important;
+}
+.modal-overlay.open .modal {
+  opacity: 1;
+  transform: none !important;
+}
+
+/* Campo em foco — micro lift */
+.minput:focus,
+.mselect:focus {
+  transform: none;
+  transition: all var(--anim-smooth) !important;
+}
+
+/* Label animado */
+.mlabel {
+  transition: color var(--anim-smooth);
+  display: block;
+}
+.mfield:focus-within .mlabel {
+  color: var(--accent);
+}
+
+/* Emoji options — spring hover */
+.eopt {
+  transition: all var(--anim-spring) !important;
+}
+.eopt:hover {
+  transform: scale(1.18) rotate(-5deg) !important;
+  background: var(--card);
+}
+.eopt.selected {
+  animation: emojiSelect 0.3s var(--anim-spring);
+}
+@keyframes emojiSelect {
+  0%   { transform: scale(0.8) rotate(-10deg); }
+  60%  { transform: scale(1.2) rotate(5deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Color picker swatches */
+.ev-color {
+  transition: all var(--anim-spring) !important;
+}
+.ev-color:hover { transform: scale(1.2) translateY(-2px) !important; }
+.ev-color.selected { animation: emojiSelect 0.3s var(--anim-spring); }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 13 — TOAST — ANIMAÇÃO DE ENTRADA/SAÍDA
+════════════════════════════════════════════════════════════════ */
+
+@keyframes toastEnter {
+  from { opacity: 0; transform: translateX(52px) scale(0.9) rotate(1.5deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes toastExit {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateX(52px) scale(0.88); }
+}
+.toast.toast-visible {
+  animation: toastEnter 0.38s var(--anim-spring) both !important;
+}
+.toast.toast-hiding {
+  animation: toastExit 0.26s var(--anim-smooth) both !important;
+}
+
+/* Ícone do toast — bounce */
+.toast-icon-wrap {
+  transition: transform var(--anim-spring);
+}
+.toast:hover .toast-icon-wrap {
+  transform: scale(1.2) rotate(-8deg);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 14 — NAVIGATION ATIVA — MOBILE DROPDOWN
+════════════════════════════════════════════════════════════════ */
+
+@keyframes mobileItemIn {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: none; }
+}
+.mobile-dropdown.open .mobile-nav-item {
+  animation: mobileItemIn var(--anim-enter) both;
+}
+.mobile-dropdown.open .mobile-nav-item:nth-child(1) { animation-delay: 0.04s; }
+.mobile-dropdown.open .mobile-nav-item:nth-child(2) { animation-delay: 0.07s; }
+.mobile-dropdown.open .mobile-nav-item:nth-child(3) { animation-delay: 0.10s; }
+.mobile-dropdown.open .mobile-nav-item:nth-child(4) { animation-delay: 0.13s; }
+.mobile-dropdown.open .mobile-nav-item:nth-child(5) { animation-delay: 0.16s; }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 15 — MOTIVATION BANNER — REFINADO
+════════════════════════════════════════════════════════════════ */
+
+@keyframes bannerIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+.motivation-banner {
+  animation: bannerIn 0.5s var(--anim-enter) both;
+  animation-delay: 0.1s;
+}
+
+/* Emoji bounce loop */
+@keyframes emojiFloat {
+  0%, 100% { transform: translateY(0)    rotate(0deg); }
+  30%       { transform: translateY(-4px) rotate(-5deg); }
+  60%       { transform: translateY(-2px) rotate(3deg); }
+}
+.motivation-emoji {
+  display: inline-block;
+  animation: emojiFloat 3.5s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+/* Linha de brilho animada no banner */
+.motivation-banner::after {
+  content: '';
+  position: absolute; bottom: 0; left: -100%; right: auto;
+  width: 60%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb),0.4), transparent);
+  animation: bannerSweep 4s ease-in-out infinite;
+}
+@keyframes bannerSweep {
+  0%   { left: -100%; }
+  60%  { left: 140%; }
+  100% { left: 140%; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 16 — SCHEDULE GRID — EVENTOS
+════════════════════════════════════════════════════════════════ */
+
+@keyframes schedEventIn {
+  from { opacity: 0; transform: scaleY(0.6); transform-origin: top; }
+  to   { opacity: 1; transform: none; }
+}
+.sch-event {
+  animation: schedEventIn 0.3s var(--anim-spring) both;
+}
+
+/* Slot hover — + mais visível */
+.sch-add-hint {
+  transition: opacity var(--anim-smooth), transform var(--anim-smooth) !important;
+  transform: scale(0.8);
+}
+.sch-slot:hover .sch-add-hint {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+/* Coluna de hoje — glow */
+.today-col {
+  background: rgba(var(--accent-rgb),0.018) !important;
+  position: relative;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 17 — SETTINGS — ROWS
+════════════════════════════════════════════════════════════════ */
+
+.settings-row {
+  transition: background var(--anim-smooth), transform var(--anim-smooth) !important;
+}
+.settings-row:hover {
+  background: rgba(var(--accent-rgb),0.025) !important;
+  transform: translateX(2px);
+}
+
+/* Accent swatches */
+.accent-swatch {
+  transition: all var(--anim-spring) !important;
+}
+.accent-swatch:hover {
+  transform: scale(1.22) translateY(-2px) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4) !important;
+}
+.accent-swatch.active {
+  animation: swatchActive 0.3s var(--anim-spring);
+}
+@keyframes swatchActive {
+  0%   { transform: scale(0.8); }
+  60%  { transform: scale(1.28); }
+  100% { transform: scale(1.18); }
+}
+
+/* Toggle switch — spring */
+.toggle-slider {
+  transition: all var(--anim-smooth) !important;
+}
+.toggle-slider::before {
+  transition: all var(--anim-spring) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 18 — AVATAR MENU + DROPDOWN LANG
+════════════════════════════════════════════════════════════════ */
+
+@keyframes dropdownIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+.avatar-menu.open,
+.lang-dropdown.open {
+  animation: dropdownIn 0.26s var(--anim-spring) both !important;
+}
+
+/* Items do menu — stagger */
+.avatar-menu.open .avatar-menu-item {
+  animation: mobileItemIn 0.3s var(--anim-enter) both;
+}
+.avatar-menu.open .avatar-menu-item:nth-child(1) { animation-delay: 0.04s; }
+.avatar-menu.open .avatar-menu-item:nth-child(2) { animation-delay: 0.08s; }
+.avatar-menu.open .avatar-menu-item:nth-child(3) { animation-delay: 0.12s; }
+.avatar-menu.open .avatar-menu-item:nth-child(4) { animation-delay: 0.16s; }
+
+/* Avatar hover ring */
+.header-avatar {
+  transition: all var(--anim-spring) !important;
+}
+.header-avatar:hover {
+  transform: scale(1.1) !important;
+  box-shadow: 0 0 0 3px var(--accent), 0 6px 20px rgba(var(--accent-rgb),0.3) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 19 — ONBOARDING — ENTRADA
+════════════════════════════════════════════════════════════════ */
+
+@keyframes onboardIn {
+  from { opacity: 0; transform: scale(0.88) translateY(20px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.onboarding-box {
+  animation: onboardIn 0.48s var(--anim-spring) both !important;
+}
+
+/* Emoji do onboarding — float */
+.ob-emoji {
+  animation: emojiFloat 3s ease-in-out infinite;
+  display: block;
+}
+
+/* Dots — spring */
+.ob-dot {
+  transition: all var(--anim-spring) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 20 — LOADING SKELETONS
+   Aplicados com a classe .skeleton nas divs de conteúdo.
+   O JS premium-ui.js injeta os skeletons automaticamente.
+════════════════════════════════════════════════════════════════ */
+
+/* ─── Animação base do shimmer ─── */
+@keyframes skeletonShimmer {
+  0%   { background-position: -600px 0; }
+  100% { background-position:  600px 0; }
+}
+
+.skeleton-line,
+.skeleton-block,
+.skeleton-circle,
+.skeleton-avatar {
+  border-radius: var(--skel-radius);
+  background: linear-gradient(
+    90deg,
+    var(--skel-base)   0%,
+    var(--skel-shine)  50%,
+    var(--skel-base)   100%
+  );
+  background-size: 600px 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+/* Variações */
+.skeleton-line {
+  height: 12px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+}
+.skeleton-line.sm  { height: 9px; }
+.skeleton-line.lg  { height: 16px; }
+.skeleton-line.w-full  { width: 100%; }
+.skeleton-line.w-3-4   { width: 75%; }
+.skeleton-line.w-2-3   { width: 66%; }
+.skeleton-line.w-1-2   { width: 50%; }
+.skeleton-line.w-1-3   { width: 33%; }
+
+.skeleton-block {
+  height: 48px; width: 100%;
+  border-radius: var(--radius);
+}
+.skeleton-block.h-sm { height: 32px; }
+.skeleton-block.h-lg { height: 72px; }
+.skeleton-block.h-xl { height: 120px; }
+
+.skeleton-circle {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.skeleton-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+}
+
+/* ─── Wrapper de skeleton ─── */
+.skeleton-wrap {
+  padding: 14px 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  animation: fadeIn 0.2s ease;
+}
+.skeleton-row {
+  display: flex; align-items: center; gap: 12px;
+}
+.skeleton-row .skeleton-line { flex: 1; margin: 0; }
+
+/* Skeleton específico para stat cards */
+.skeleton-stat {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glow-card);
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    var(--surface) 0%,
+    var(--card)    50%,
+    var(--surface) 100%
+  );
+  background-size: 600px 100%;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 21 — EMPTY STATES PREMIUM
+════════════════════════════════════════════════════════════════ */
+
+/* ─── Base empty state aprimorado ─── */
+.empty-state {
+  padding: 48px 24px 40px;
+  gap: 14px;
+  animation: emptyStateIn 0.5s var(--anim-enter) both;
+}
+@keyframes emptyStateIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Ícone premium — com glow e ring */
+.empty-icon {
+  width: 72px; height: 72px;
+  border-radius: 20px;
+  background: linear-gradient(135deg,
+    rgba(var(--accent-rgb),0.08) 0%,
+    rgba(var(--accent-rgb),0.03) 100%);
+  border: 1px solid rgba(var(--accent-rgb),0.12);
+  box-shadow:
+    0 8px 32px rgba(0,0,0,0.3),
+    0 0 0 6px rgba(var(--accent-rgb),0.04),
+    inset 0 1px 0 rgba(255,255,255,0.06);
+  animation: emptyIconFloat 4s ease-in-out infinite;
+  animation-delay: 0.5s;
+}
+@keyframes emptyIconFloat {
+  0%, 100% { transform: translateY(0)    rotate(0deg); }
+  30%       { transform: translateY(-6px) rotate(-3deg); }
+  60%       { transform: translateY(-3px) rotate(2deg); }
+}
+
+.empty-icon i {
+  width: 28px; height: 28px; stroke-width: 1.5;
+  color: var(--accent);
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb),0.4));
+}
+
+.empty-title {
+  font-size: 15px; font-weight: 700;
+  font-family: var(--serif);
+  letter-spacing: -0.2px;
+}
+.empty-sub {
+  font-size: 12px;
+  max-width: 220px;
+  line-height: 1.7;
+}
+
+/* ─── Empty state com SVG ilustrativo inline ─── */
+.empty-state-premium {
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 48px 24px 40px;
+  gap: 16px; text-align: center;
+  animation: emptyStateIn 0.5s var(--anim-enter) both;
+}
+.empty-svg-wrap {
+  position: relative;
+  width: 100px; height: 100px;
+  margin-bottom: 4px;
+}
+.empty-svg-wrap svg {
+  width: 100%; height: 100%;
+  animation: emptyIconFloat 4.5s ease-in-out infinite;
+  animation-delay: 0.4s;
+}
+/* Halo pulsante sob o ícone */
+.empty-svg-wrap::after {
+  content: '';
+  position: absolute; bottom: -8px; left: 50%;
+  transform: translateX(-50%);
+  width: 60px; height: 12px;
+  border-radius: 50%;
+  background: rgba(var(--accent-rgb),0.12);
+  filter: blur(6px);
+  animation: emptyHaloPulse 4.5s ease-in-out infinite;
+  animation-delay: 0.4s;
+}
+@keyframes emptyHaloPulse {
+  0%, 100% { opacity: 0.5; width: 60px; }
+  30%       { opacity: 0.2; width: 44px; }
+  60%       { opacity: 0.35; width: 52px; }
+}
+
+.empty-state-premium .empty-title {
+  font-family: var(--serif);
+  font-size: 16px; font-weight: 700;
+  color: var(--text); letter-spacing: -0.2px;
+}
+.empty-state-premium .empty-sub {
+  font-size: 12px; color: var(--text2);
+  max-width: 200px; line-height: 1.7;
+}
+.empty-state-premium .empty-cta {
+  margin-top: 4px;
+  padding: 9px 20px;
+  border-radius: var(--radius);
+  background: rgba(var(--accent-rgb),0.10);
+  border: 1px solid rgba(var(--accent-rgb),0.22);
+  color: var(--accent);
+  font-family: var(--display); font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all var(--anim-spring);
+  letter-spacing: 0.02em;
+}
+.empty-state-premium .empty-cta:hover {
+  background: rgba(var(--accent-rgb),0.18);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(var(--accent-rgb),0.2);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 22 — CONFIRM DIALOG — ENTRADA
+════════════════════════════════════════════════════════════════ */
+
+@keyframes confirmIn {
+  from { opacity: 0; transform: scale(0.9) translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+.confirm-box {
+  animation: confirmIn 0.34s var(--anim-spring) both !important;
+}
+.confirm-icon {
+  animation: emojiFloat 3s ease-in-out infinite;
+  display: block;
+  animation-delay: 0.5s;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 23 — SHORTCUTS PANEL
+════════════════════════════════════════════════════════════════ */
+
+@keyframes shortcutsIn {
+  from { opacity: 0; transform: translateY(-16px) scale(0.94); }
+  to   { opacity: 1; transform: none; }
+}
+.shortcuts-panel.open {
+  animation: shortcutsIn 0.28s var(--anim-spring) both !important;
+}
+.shortcut-item {
+  transition: all var(--anim-smooth) !important;
+}
+.shortcut-item:hover {
+  transform: translateX(4px);
+}
+kbd {
+  transition: all var(--anim-smooth);
+}
+.shortcut-item:hover kbd {
+  border-color: rgba(var(--accent-rgb),0.4);
+  color: var(--accent);
+  box-shadow: 0 2px 0 rgba(var(--accent-rgb),0.2);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 24 — CARD ADD ROW — HOVER APRIMORADO
+════════════════════════════════════════════════════════════════ */
+
+.card-add-row {
+  position: relative;
+  overflow: hidden;
+  transition: all var(--anim-smooth) !important;
+}
+.card-add-row::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    transparent,
+    rgba(var(--accent-rgb),0.04),
+    transparent);
+  transform: translateX(-100%);
+  transition: transform 0.4s var(--anim-smooth);
+}
+.card-add-row:hover::before { transform: translateX(100%); }
+
+.card-add-row:hover {
+  letter-spacing: 0.02em;
+}
+.card-add-row:hover i {
+  animation: iconBounce 0.4s var(--anim-spring);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 25 — FILTER CHIPS — ACTIVE TRANSITION
+════════════════════════════════════════════════════════════════ */
+
+.fchip {
+  transition: all var(--anim-smooth) !important;
+  position: relative;
+  overflow: hidden;
+}
+.fchip::after {
+  content: '';
+  position: absolute; bottom: 0; left: 50%;
+  width: 0; height: 2px;
+  background: var(--accent); border-radius: 99px;
+  transition: width var(--anim-spring), left var(--anim-spring);
+}
+.fchip.active::after { width: 60%; left: 20%; }
+.fchip:hover:not(.active) {
+  transform: translateY(-1px);
+}
+.fchip:active { transform: scale(0.94); }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 26 — PRODUCTION BAR + POMO HISTORY BAR
+════════════════════════════════════════════════════════════════ */
+
+@keyframes barGrow {
+  from { height: 3px !important; opacity: 0; }
+}
+.prod-bar,
+.pomo-hist-bar {
+  animation: barGrow 0.6s var(--anim-spring) both;
+}
+/* stagger */
+.prod-bar-wrap:nth-child(1) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(1) .pomo-hist-bar { animation-delay: 0.05s; }
+.prod-bar-wrap:nth-child(2) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(2) .pomo-hist-bar { animation-delay: 0.09s; }
+.prod-bar-wrap:nth-child(3) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(3) .pomo-hist-bar { animation-delay: 0.13s; }
+.prod-bar-wrap:nth-child(4) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(4) .pomo-hist-bar { animation-delay: 0.17s; }
+.prod-bar-wrap:nth-child(5) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(5) .pomo-hist-bar { animation-delay: 0.21s; }
+.prod-bar-wrap:nth-child(6) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(6) .pomo-hist-bar { animation-delay: 0.25s; }
+.prod-bar-wrap:nth-child(7) .prod-bar,
+.pomo-hist-bar-wrap:nth-child(7) .pomo-hist-bar { animation-delay: 0.29s; }
+
+/* Hover na barra */
+.prod-bar-wrap:hover .prod-bar {
+  filter: brightness(1.3);
+  transform: scaleX(1.08);
+}
+.prod-bar {
+  transition: filter 0.2s, transform 0.2s, height 0.5s var(--anim-spring) !important;
+  transform-origin: bottom;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 27 — GOAL ITEMS — FILL ANIMADO
+════════════════════════════════════════════════════════════════ */
+
+@keyframes goalIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: none; }
+}
+.goal-item {
+  animation: goalIn var(--anim-enter) both;
+}
+.goal-item:nth-child(1) { animation-delay: 0.05s; }
+.goal-item:nth-child(2) { animation-delay: 0.10s; }
+.goal-item:nth-child(3) { animation-delay: 0.15s; }
+
+@keyframes goalFillIn {
+  from { width: 0 !important; }
+}
+.goal-fill {
+  animation: goalFillIn 1s cubic-bezier(.34,1.56,.64,1) both;
+  animation-delay: 0.4s;
+  position: relative; overflow: hidden;
+}
+.goal-fill::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  background-size: 200% 100%;
+  animation: shimmerProgress 2.8s ease-in-out infinite;
+  animation-delay: 1s;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 28 — ACHIEVEMENT ITEMS
+════════════════════════════════════════════════════════════════ */
+
+@keyframes achievIn {
+  from { opacity: 0; transform: translateX(-10px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+.achievement-item {
+  animation: achievIn var(--anim-enter) both;
+  transition: all var(--anim-smooth) !important;
+}
+.achievement-item:nth-child(1) { animation-delay: 0.04s; }
+.achievement-item:nth-child(2) { animation-delay: 0.08s; }
+.achievement-item:nth-child(3) { animation-delay: 0.12s; }
+.achievement-item:nth-child(n+4) { animation-delay: 0.16s; }
+
+.achievement-item:hover {
+  transform: translateX(5px) !important;
+}
+.achievement-item:not(.locked) .achievement-icon {
+  animation: emojiFloat 3s ease-in-out infinite;
+}
+.achievement-item:not(.locked) .achievement-icon:nth-child(2n) {
+  animation-delay: 0.7s;
+}
+.achievement-badge {
+  transition: all var(--anim-spring) !important;
+}
+.achievement-item:hover .achievement-badge {
+  transform: scale(1.08);
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb),0.25);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 29 — UNDO BAR APRIMORADO
+════════════════════════════════════════════════════════════════ */
+
+.undo-bar {
+  animation: undoBarIn 0.38s var(--anim-spring) both !important;
+}
+@keyframes undoBarIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.94); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+}
+.undo-btn {
+  transition: all var(--anim-spring) !important;
+}
+.undo-btn:hover {
+  transform: translateY(-2px) scale(1.04) !important;
+}
+.undo-btn:active { transform: scale(0.95) !important; }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 30 — CONSISTÊNCIA — INPUTS GLOBAIS
+════════════════════════════════════════════════════════════════ */
+
+/* Focus ring consistente em todos os inputs */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb),0.5);
+  outline-offset: 2px;
+}
+
+/* Placeholders — fade in lento */
+::placeholder {
+  transition: opacity var(--anim-smooth);
+}
+input:focus::placeholder,
+textarea:focus::placeholder {
+  opacity: 0.5;
+}
+
+/* Select — aparência consistente */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A9BB8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 31 — LOGIN SCREEN — REFINADO
+════════════════════════════════════════════════════════════════ */
+
+@keyframes loginBoxIn {
+  from { opacity: 0; transform: translateY(28px) scale(0.95); filter: blur(3px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.login-box {
+  animation: loginBoxIn 0.55s var(--anim-spring) both !important;
+  animation-delay: 0.1s;
+}
+
+/* User options — stagger */
+@keyframes userOptIn {
+  from { opacity: 0; transform: translateX(-14px); }
+  to   { opacity: 1; transform: none; }
+}
+.user-option {
+  animation: userOptIn var(--anim-enter) both;
+}
+.user-option:nth-child(1) { animation-delay: 0.15s; }
+.user-option:nth-child(2) { animation-delay: 0.22s; }
+.user-option:nth-child(3) { animation-delay: 0.29s; }
+
+/* User option hover — aprimorado */
+.user-option:hover {
+  transform: translateX(6px) !important;
+  box-shadow: -4px 0 0 var(--accent), 0 4px 20px rgba(0,0,0,0.2) !important;
+}
+.user-avatar {
+  transition: all var(--anim-spring) !important;
+}
+.user-option:hover .user-avatar {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+/* Login button */
+.login-btn {
+  position: relative; overflow: hidden;
+}
+.login-btn::after {
+  content: '';
+  position: absolute; top: -50%; left: -80%;
+  width: 40%; height: 200%;
+  background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0.55s var(--anim-smooth);
+}
+.login-btn:hover::after { left: 130%; }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 32 — SCROLL CONTAINER — FADE DE BORDA
+════════════════════════════════════════════════════════════════ */
+
+/* Fade no topo/baixo de card-scroll */
+.card-scroll {
+  position: relative;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 8px,
+    black calc(100% - 8px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    black 8px,
+    black calc(100% - 8px),
+    transparent 100%
+  );
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 33 — WEEK NAV — BOTÕES
+════════════════════════════════════════════════════════════════ */
+
+.week-nav-btn {
+  transition: all var(--anim-spring) !important;
+}
+.week-nav-btn:hover:not(:disabled) {
+  transform: scale(1.12) !important;
+  border-color: rgba(var(--accent-rgb),0.4) !important;
+  background: rgba(var(--accent-rgb),0.06) !important;
+}
+.week-nav-btn:active:not(:disabled) { transform: scale(0.9) !important; }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 34 — BOTTOM NAV (mobile) — ACTIVE INDICATOR
+════════════════════════════════════════════════════════════════ */
+
+.bottom-nav-item {
+  position: relative;
+}
+/* Pill ativo sob o ícone */
+.bottom-nav-item::before {
+  content: '';
+  position: absolute; top: 6px;
+  left: 50%; transform: translateX(-50%);
+  width: 0; height: 3px;
+  border-radius: 99px;
+  background: var(--accent);
+  transition: width var(--anim-spring);
+}
+.bottom-nav-item.active::before {
+  width: 28px;
+}
+
+/* Entrada dos items do bottom nav */
+@keyframes bottomNavItemIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+#bottomNav .bottom-nav-item {
+  animation: bottomNavItemIn var(--anim-enter) both;
+}
+#bottomNav .bottom-nav-item:nth-child(1) { animation-delay: 0.04s; }
+#bottomNav .bottom-nav-item:nth-child(2) { animation-delay: 0.07s; }
+#bottomNav .bottom-nav-item:nth-child(3) { animation-delay: 0.10s; }
+#bottomNav .bottom-nav-item:nth-child(4) { animation-delay: 0.13s; }
+#bottomNav .bottom-nav-item:nth-child(5) { animation-delay: 0.16s; }
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 35 — SHAKE ANIMATION (erros)
+════════════════════════════════════════════════════════════════ */
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%       { transform: translateX(-6px) rotate(-1deg); }
+  30%       { transform: translateX(5px)  rotate(1deg); }
+  45%       { transform: translateX(-4px); }
+  60%       { transform: translateX(3px); }
+  75%       { transform: translateX(-2px); }
+}
+.input-error {
+  animation: shake 0.38s ease both !important;
+  border-color: var(--accent3) !important;
+  box-shadow: 0 0 0 3px rgba(244,63,94,0.12) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 36 — DRAG AND DROP — FEEDBACK VISUAL
+════════════════════════════════════════════════════════════════ */
+
+.task-item.dragging {
+  opacity: 0.35;
+  transform: scale(0.97) rotate(1deg) !important;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4) !important;
+}
+.task-item.drag-over {
+  border: 1px solid rgba(var(--accent-rgb),0.5) !important;
+  background: rgba(var(--accent-rgb),0.04) !important;
+  transform: scale(1.01) !important;
+  box-shadow: 0 0 0 2px rgba(var(--accent-rgb),0.12) !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 37 — APP FIRST REVEAL
+════════════════════════════════════════════════════════════════ */
+
+@keyframes appReveal {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+#app.visible {
+  animation: appReveal 0.4s ease both !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 38 — SCROLLBAR PREMIUM
+════════════════════════════════════════════════════════════════ */
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(var(--accent-rgb),0.25), rgba(var(--accent-rgb),0.10));
+  border-radius: 99px;
+  transition: background 0.2s;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(var(--accent-rgb),0.5), rgba(var(--accent-rgb),0.25));
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CAMADA 39 — TEXT SELECTION
+════════════════════════════════════════════════════════════════ */
+
+::selection {
+  background: rgba(var(--accent-rgb),0.28);
+  color: var(--text);
+}

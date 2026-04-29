@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Atlas Academy — Organize hábitos, tarefas e horários acadêmicos">
+  <title>𝒮 Atlas Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23063426'/><text x='50%' y='58%' text-anchor='middle' font-size='62' fill='%230DD781' font-family='Georgia, serif' font-style='italic'>𝒮</text></svg>">
+  <meta name="theme-color" content="#0DD781">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="stylesheet" href="mobile-responsive.css">
+ <!--  <link rel="stylesheet" href="premium-ui.css"> -->
+</head>
+<body> 
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-bg-pattern"></div>
+</div>
+
+<!-- ONBOARDING OVERLAY -->
+<div id="onboardingOverlay" class="onboarding-overlay hidden">
+  <div class="onboarding-backdrop"></div>
+  <div class="onboarding-box" id="onboardingBox">
+    <div class="onboarding-step" id="ob-step-0">
+      <div class="ob-emoji">🎓</div>
+      <div class="ob-title">Bem-vindo ao Atlas Academy!</div>
+      <div class="ob-sub">Seu espaço para organizar hábitos, tarefas e horários acadêmicos. Vamos fazer um tour rápido?</div>
+      <div class="ob-actions">
+        <button class="ob-skip" onclick="skipOnboarding()">Pular tour</button>
+        <button class="ob-next" onclick="nextOnboarding()">Vamos lá →</button>
+      </div>
+      <div class="ob-dots"><span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
+    </div>
+    <div class="onboarding-step hidden" id="ob-step-1">
+      <div class="ob-emoji">🎯</div>
+      <div class="ob-title">Crie seus Hábitos</div>
+      <div class="ob-sub">Clique em <strong>"+ Hábito"</strong> para criar seus primeiros hábitos diários. Marque-os todos os dias para construir uma sequência!</div>
+      <div class="ob-actions">
+        <button class="ob-skip" onclick="skipOnboarding()">Pular</button>
+        <button class="ob-next" onclick="nextOnboarding()">Próximo →</button>
+      </div>
+      <div class="ob-dots"><span class="ob-dot"></span><span class="ob-dot active"></span><span class="ob-dot"></span><span class="ob-dot"></span></div>
+    </div>
+    <div class="onboarding-step hidden" id="ob-step-2">
+      <div class="ob-emoji">✅</div>
+      <div class="ob-title">Gerencie suas Tarefas</div>
+      <div class="ob-sub">Use <strong>Enter</strong> para adicionar tarefas rapidamente no campo abaixo. <strong>Shift+Enter</strong> cria uma tarefa urgente!</div>
+      <div class="ob-actions">
+        <button class="ob-skip" onclick="skipOnboarding()">Pular</button>
+        <button class="ob-next" onclick="nextOnboarding()">Próximo →</button>
+      </div>
+      <div class="ob-dots"><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot active"></span><span class="ob-dot"></span></div>
+    </div>
+    <div class="onboarding-step hidden" id="ob-step-3">
+      <div class="ob-emoji">🍅</div>
+      <div class="ob-title">Use o Pomodoro!</div>
+      <div class="ob-sub">O timer Pomodoro ajuda você a focar em blocos de 25 minutos. Ao terminar, uma notificação te avisa para descansar!</div>
+      <div class="ob-actions">
+        <button class="ob-next ob-finish" onclick="finishOnboarding()">Começar agora! 🚀</button>
+      </div>
+      <div class="ob-dots"><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot"></span><span class="ob-dot active"></span></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DIALOG -->
+<div class="confirm-overlay hidden" id="confirmOverlay">
+  <div class="confirm-box">
+    <div class="confirm-icon" id="confirmIcon">⚠️</div>
+    <div class="confirm-title" id="confirmTitle">Tem certeza?</div>
+    <div class="confirm-sub" id="confirmSub">Essa ação não pode ser desfeita.</div>
+    <div class="confirm-actions">
+      <button class="confirm-cancel" id="confirmCancel">Cancelar</button>
+      <button class="confirm-ok" id="confirmOk">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- UNDO BAR -->
+<div class="undo-bar hidden" id="undoBar">
+  <span id="undoMsg">Item removido</span>
+  <button class="undo-btn" onclick="doUndo()"><i data-lucide="rotate-ccw"></i> Desfazer</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="header-logo">
+      <div class="header-logo-icon">𝒮</div>
+      <span class="header-logo-text">Atlas Academy</span>
+    </div>
+
+    <!-- Desktop nav -->
+    <nav class="topnav" id="topnav">
+      <div class="topnav-item active" data-view="dashboard" onclick="showView('dashboard',this)">
+        <i data-lucide="layout-dashboard"></i> Início
+      </div>
+      <div class="topnav-item" data-view="habits" onclick="showView('habits',this)">
+        <i data-lucide="target"></i> Hábitos
+      </div>
+      <div class="topnav-item" data-view="tasks" onclick="showView('tasks',this)">
+        <i data-lucide="check-square"></i> Tarefas
+      </div>
+      <div class="topnav-item" data-view="schedule" onclick="showView('schedule',this)">
+        <i data-lucide="calendar-days"></i> Horários
+      </div>
+      <div class="topnav-item" data-view="settings" onclick="showView('settings',this)">
+        <i data-lucide="settings"></i> Configurações
+      </div>
+    </nav>
+
+    <button class="mobile-menu-btn" onclick="toggleMobileMenu()" id="mobileMenuBtn">
+      <i data-lucide="menu" id="mobileMenuIcon"></i>
+    </button>
+
+    <div class="header-actions">
+      <div class="lang-wrap" id="langWrap" style="position:relative;">
+        <button class="lang-btn" onclick="toggleLangMenu()">
+          <i data-lucide="globe" style="width:13px;height:13px"></i>
+          <span id="langBtnLabel">PT</span>
+        </button>
+        <div class="lang-dropdown" id="langDropdown">
+          <div class="lang-opt active" data-lang="pt" onclick="setLang('pt')"><span class="lang-flag">🇧🇷</span> Português</div>
+          <div class="lang-opt" data-lang="en" onclick="setLang('en')"><span class="lang-flag">🇺🇸</span> English</div>
+          <div class="lang-opt" data-lang="it" onclick="setLang('it')"><span class="lang-flag">🇮🇹</span> Italiano</div>
+          <div class="lang-opt" data-lang="zh" onclick="setLang('zh')"><span class="lang-flag">🇨🇳</span> 中文</div>
+        </div>
+      </div>
+
+      <button class="theme-btn" onclick="toggleShortcutsPanel()" title="Atalhos (?)">
+        <i data-lucide="keyboard"></i>
+      </button>
+
+      <button class="theme-btn" onclick="toggleTheme()" id="themeBtn" title="Alternar tema">
+        <i data-lucide="moon" id="themeBtnIcon"></i>
+      </button>
+
+      <div class="header-avatar" id="headerAvatar" onclick="toggleAvatarMenu()">U
+        <div class="avatar-menu" id="avatarMenu">
+          <div class="avatar-menu-user">
+            <div class="avatar-menu-name" id="avatarMenuName">Usuário</div>
+            <div class="avatar-menu-sub">Estudante</div>
+          </div>
+          <div class="avatar-menu-item" onclick="showView('settings', null); closeAvatarMenu()">
+            <i data-lucide="settings"></i> Configurações
+          </div>
+          <div class="avatar-menu-item" onclick="skipOnboarding(); setTimeout(startOnboarding,100)">
+            <i data-lucide="help-circle"></i> Tour guiado
+          </div>
+          <div class="avatar-menu-item danger" onclick="logout()">
+            <i data-lucide="log-out"></i> Sair
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile dropdown nav -->
+  <div class="mobile-dropdown" id="mobileDropdown">
+    <div class="mobile-nav-item active" data-mview="dashboard" onclick="showView('dashboard',this);closeMobileMenu()">
+      <i data-lucide="layout-dashboard"></i> Início
+    </div>
+    <div class="mobile-nav-item" data-mview="habits" onclick="showView('habits',this);closeMobileMenu()">
+      <i data-lucide="target"></i> Hábitos
+    </div>
+    <div class="mobile-nav-item" data-mview="tasks" onclick="showView('tasks',this);closeMobileMenu()">
+      <i data-lucide="check-square"></i> Tarefas
+    </div>
+    <div class="mobile-nav-item" data-mview="schedule" onclick="showView('schedule',this);closeMobileMenu()">
+      <i data-lucide="calendar-days"></i> Horários
+    </div>
+    <div class="mobile-nav-item" data-mview="settings" onclick="showView('settings',this);closeMobileMenu()">
+      <i data-lucide="settings"></i> Configurações
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-content">
+
+    <!-- ══ DASHBOARD VIEW ══ -->
+    <div class="view active" id="dashboardView">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Visão Geral</div>
+          <div class="view-subtitle" id="dashDateLabel">Hoje</div>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-ghost btn-sm" onclick="openHabitModal()">
+            <i data-lucide="target"></i> + Hábito
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">
+            <i data-lucide="plus"></i> + Tarefa
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivational Banner -->
+      <div class="motivation-banner" id="motivationBanner">
+        <span class="motivation-emoji" id="motivEmoji">🌟</span>
+        <span class="motivation-text" id="motivText">Carregando...</span>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card" onclick="showView('habits', document.querySelector('[data-view=habits]'))">
+          <div class="stat-icon green"><i data-lucide="target"></i></div>
+          <div>
+            <div class="stat-value" id="statHabits">0/0</div>
+            <div class="stat-label">Hábitos hoje</div>
+          </div>
+        </div>
+        <div class="stat-card" onclick="showView('tasks', document.querySelector('[data-view=tasks]'))">
+          <div class="stat-icon blue"><i data-lucide="check-square"></i></div>
+          <div>
+            <div class="stat-value" id="statTasks">0</div>
+            <div class="stat-label">Tarefas ativas</div>
+          </div>
+        </div>
+        <div class="stat-card" onclick="showView('schedule', document.querySelector('[data-view=schedule]'))">
+          <div class="stat-icon orange"><i data-lucide="calendar-days"></i></div>
+          <div>
+            <div class="stat-value" id="statAulas">0</div>
+            <div class="stat-label">Aulas na grade</div>
+          </div>
+        </div>
+        <div class="stat-card urgent-card" onclick="filterTasks('pendente', document.querySelector('.fchip'))">
+          <div class="stat-icon red"><i data-lucide="alert-circle"></i></div>
+          <div>
+            <div class="stat-value" id="statUrgent">0</div>
+            <div class="stat-label">Urgentes</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Add Panel -->
+      <div class="quick-add-panel" style="margin-bottom:22px;" id="ob-target-task">
+        <div class="qa-tabs">
+          <div class="qa-tab active" data-qa="task"     onclick="switchQATab('task')">⚡ Tarefa</div>
+          <div class="qa-tab"       data-qa="habit"    onclick="switchQATab('habit')">🎯 Hábito</div>
+          <div class="qa-tab"       data-qa="schedule" onclick="switchQATab('schedule')">📅 Horário</div>
+        </div>
+        <div class="qa-pane" data-qa-pane="task">
+          <div class="qa-body">
+            <input class="qa-input" id="quickTaskInput"
+              placeholder="Nova tarefa... (Enter = normal | Shift+Enter = urgente)"
+              onkeydown="quickAddTask(event)">
+            <button class="btn btn-primary btn-sm" onclick="openTaskModal()"><i data-lucide="plus"></i> Completo</button>
+          </div>
+        </div>
+        <div class="qa-pane hidden" data-qa-pane="habit">
+          <div class="qa-body">
+            <input class="qa-input" id="qaHabitInput" placeholder="Novo hábito... (Enter para adicionar)" onkeydown="quickAddHabit(event)">
+            <button class="btn btn-ghost btn-sm" onclick="openHabitModal()"><i data-lucide="plus"></i> Completo</button>
+          </div>
+        </div>
+        <div class="qa-pane hidden" data-qa-pane="schedule">
+          <div class="qa-body">
+            <input class="qa-input" id="qaScheduleInput" placeholder="Nome da matéria... (Enter para abrir modal)" onkeydown="quickAddSchedule(event)">
+            <button class="btn btn-ghost btn-sm" onclick="openEventModal()"><i data-lucide="plus"></i> Adicionar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Grid -->
+      <div class="grid-3">
+
+        <!-- Hábitos -->
+        <div class="card" id="ob-target-habit">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="target"></i> Hábitos diários</div>
+            <div class="card-actions">
+              <button class="btn-icon" onclick="openHabitModal()" title="Novo hábito">+</button>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span class="progress-label">Progresso de hoje</span>
+              <span class="progress-val" id="progTxt">0 / 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progBar" style="width:0%"></div></div>
+          </div>
+          <div class="habit-date-label" id="habitDateLbl"></div>
+          <div class="card-scroll" id="habitList"></div>
+          <div class="card-add-row" onclick="openHabitModal()"><i data-lucide="plus"></i> Novo hábito</div>
+        </div>
+
+        <!-- Semana -->
+        <div class="card col-span-2">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="calendar-days"></i> Semana</div>
+          </div>
+          <div class="week-nav">
+            <button class="week-nav-btn" id="weekPrev" onclick="shiftWeek(-1)"><i data-lucide="chevron-left"></i></button>
+            <div class="week-nav-label current" id="weekNavLabel">Esta semana</div>
+            <button class="week-nav-btn" id="weekNext" onclick="shiftWeek(1)" disabled><i data-lucide="chevron-right"></i></button>
+          </div>
+          <div class="week-wrap">
+            <table class="notion-db">
+              <thead id="weekHead"></thead>
+              <tbody id="weekBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tarefas -->
+        <div class="card col-span-2">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="check-square"></i> Tarefas</div>
+            <div class="card-actions">
+              <!-- Busca -->
+              <div class="search-wrap" id="dashSearchWrap">
+                <i data-lucide="search" class="search-icon-inline"></i>
+                <input class="search-input-inline" id="dashSearchInput" placeholder="Buscar..." oninput="searchTasks(this.value)">
+              </div>
+              <div class="filter-chips">
+                <div class="fchip active" onclick="filterTasks('todas',this)">Todas</div>
+                <div class="fchip" onclick="filterTasks('pendente',this)">Pendente</div>
+                <div class="fchip" onclick="filterTasks('fazendo',this)">Fazendo</div>
+                <div class="fchip" onclick="filterTasks('done',this)">Concluídas</div>
+              </div>
+            </div>
+          </div>
+          <div class="card-scroll" id="taskList"></div>
+          <div class="card-add-row" onclick="openTaskModal()"><i data-lucide="plus"></i> Nova tarefa</div>
+        </div>
+
+        <!-- Metas + Produtividade + Pomodoro -->
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          <!-- Conquistas -->
+          <div class="card" id="achievementsCard">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="award"></i> Conquistas</div>
+            </div>
+            <div style="padding:14px;" id="achievementsList"></div>
+          </div>
+
+          <!-- Metas -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="trending-up"></i> Metas</div>
+            </div>
+            <div style="padding:16px;" id="goalsContainer"></div>
+          </div>
+
+          <!-- Produtividade semanal -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="bar-chart-2"></i> Produtividade</div>
+              <div class="card-actions">
+                <span style="font-size:11px;color:var(--text2);">7 dias</span>
+              </div>
+            </div>
+            <div class="prod-bars" id="prodBars"></div>
+          </div>
+
+          <!-- Pomodoro -->
+          <div class="card" id="ob-target-pomo">
+            <div class="card-header">
+              <div class="card-title"><i data-lucide="timer"></i> Pomodoro</div>
+              <button class="btn-icon" onclick="openPomoSettings()" title="Configurar tempos" style="font-size:13px;">⚙️</button>
+            </div>
+            <div class="pomodoro-wrap">
+              <div class="pomo-mode-tabs">
+                <div class="pomo-tab active" data-mode="focus"  onclick="switchPomoMode('focus')">Foco</div>
+                <div class="pomo-tab"        data-mode="break"  onclick="switchPomoMode('break')">Pausa</div>
+              </div>
+              <div class="pomo-ring-wrap">
+                <svg class="pomo-ring" width="130" height="130" viewBox="0 0 130 130">
+                  <circle class="pomo-ring-bg"   cx="65" cy="65" r="54"/>
+                  <circle class="pomo-ring-fill" id="pomoFill" cx="65" cy="65" r="54"
+                          stroke-dasharray="339.29" stroke-dashoffset="0"/>
+                </svg>
+                <div class="pomo-time-label">
+                  <span class="pomo-time" id="pomoTime">25:00</span>
+                  <span class="pomo-label" id="pomoLabel">Foco</span>
+                </div>
+              </div>
+              <div class="pomo-controls">
+                <button class="pomo-btn start" id="pomoBtnStart" onclick="togglePomo()">Iniciar</button>
+                <button class="pomo-btn reset" onclick="resetPomo()">Resetar</button>
+              </div>
+              <div class="pomo-sessions" id="pomoSessions">0 sessões hoje</div>
+              <div class="pomo-history">
+                <div class="pomo-history-label">Esta semana</div>
+                <div class="pomo-hist-bars" id="pomoHistoryBars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /grid-3 -->
+    </div><!-- /dashboardView -->
+
+    <!-- ══ HABITS VIEW ══ -->
+    <div class="view" id="habitsView">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Hábitos</div>
+          <div class="view-subtitle" id="habitsDateLabel">Seus hábitos diários</div>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-primary btn-sm" onclick="openHabitModal()">
+            <i data-lucide="plus"></i> Novo hábito
+          </button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="target"></i> Hábitos diários</div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-meta">
+              <span class="progress-label">Progresso de hoje</span>
+              <span class="progress-val" id="progTxt2">0 / 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="progBar2" style="width:0%"></div></div>
+          </div>
+          <div class="habit-date-label" id="habitDateLbl2"></div>
+          <div class="card-scroll" id="habitList2"></div>
+          <div class="card-add-row" onclick="openHabitModal()"><i data-lucide="plus"></i> Novo hábito</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title"><i data-lucide="calendar-days"></i> Visão semanal</div>
+          </div>
+          <div class="week-nav">
+            <button class="week-nav-btn" id="weekPrev2" onclick="shiftWeek(-1)"><i data-lucide="chevron-left"></i></button>
+            <div class="week-nav-label current" id="weekNavLabel2">Esta semana</div>
+            <button class="week-nav-btn" id="weekNext2" onclick="shiftWeek(1)" disabled><i data-lucide="chevron-right"></i></button>
+          </div>
+          <div class="week-wrap">
+            <table class="notion-db">
+              <thead id="weekHead2"></thead>
+              <tbody id="weekBody2"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TASKS VIEW ══ -->
+    <div class="view" id="tasksView">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Tarefas</div>
+          <div class="view-subtitle">Gerencie suas atividades acadêmicas</div>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-primary btn-sm" onclick="openTaskModal()">
+            <i data-lucide="plus"></i> Nova tarefa
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr);margin-bottom:20px;">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i data-lucide="list"></i></div>
+          <div>
+            <div class="stat-value" id="statTasks2">—</div>
+            <div class="stat-label">Tarefas ativas</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i data-lucide="check-circle"></i></div>
+          <div>
+            <div class="stat-value" id="statDone">—</div>
+            <div class="stat-label">Concluídas</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon red"><i data-lucide="alert-triangle"></i></div>
+          <div>
+            <div class="stat-value" id="statUrgent2">—</div>
+            <div class="stat-label">Urgentes</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-header">
+          <div class="filter-chips">
+            <div class="fchip active" onclick="filterTasksPage('todas',this)">Todas</div>
+            <div class="fchip" onclick="filterTasksPage('pendente',this)">Pendente</div>
+            <div class="fchip" onclick="filterTasksPage('fazendo',this)">Fazendo</div>
+            <div class="fchip" onclick="filterTasksPage('done',this)">Concluídas</div>
+          </div>
+          <div class="search-wrap" style="margin-left:auto;">
+            <i data-lucide="search" class="search-icon-inline"></i>
+            <input class="search-input-inline" id="pageSearchInput" placeholder="Buscar tarefas..." oninput="searchTasksPage(this.value)">
+          </div>
+        </div>
+        <div class="quick-add-row">
+          <i data-lucide="plus" style="width:15px;height:15px;color:var(--muted);flex-shrink:0;"></i>
+          <input class="quick-input" id="quickTaskInput2"
+                 placeholder="Adicionar tarefa rápida... (Enter = normal | Shift+Enter = urgente)"
+                 onkeydown="quickAddTaskPage(event)">
+        </div>
+        <div id="taskListPage"></div>
+      </div>
+    </div>
+
+    <!-- ══ SCHEDULE VIEW ══ -->
+    <div class="view" id="scheduleView">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Grade Semanal</div>
+          <div class="view-subtitle">Clique em um horário para adicionar uma aula</div>
+        </div>
+        <div class="view-actions">
+          <button class="btn btn-primary btn-sm" onclick="openEventModal()">
+            <i data-lucide="plus"></i> + Aula
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="sch-outer">
+          <div class="sch-grid" id="scheduleGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS VIEW ══ -->
+    <div class="view" id="settingsView">
+      <div class="view-header">
+        <div>
+          <div class="view-title">Configurações</div>
+          <div class="view-subtitle">Personalize sua experiência</div>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+
+        <!-- Perfil -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title"><i data-lucide="user"></i> Perfil</div>
+          </div>
+          <div class="settings-card-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Nome de exibição</strong>
+                <span>Aparece no header e menu</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input class="settings-input" id="settingDisplayName" placeholder="Seu nome">
+                <button class="btn btn-primary btn-sm" onclick="saveDisplayName()">Salvar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aparência -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title"><i data-lucide="palette"></i> Aparência & Idioma</div>
+          </div>
+          <div class="settings-card-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Modo escuro</strong>
+                <span>Alterne entre dark e light</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="toggleTheme()">
+                <i data-lucide="moon" style="width:14px;height:14px;"></i> Alternar tema
+              </button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Cor de destaque</strong>
+                <span>Cor principal da interface</span>
+              </div>
+              <div class="accent-color-picker" id="accentColorPicker">
+                <div class="accent-swatch active" data-color="#0DD781" style="background:#0DD781" onclick="setAccentColor(this)"></div>
+                <div class="accent-swatch" data-color="#38BDF8" style="background:#38BDF8" onclick="setAccentColor(this)"></div>
+                <div class="accent-swatch" data-color="#a78bfa" style="background:#a78bfa" onclick="setAccentColor(this)"></div>
+                <div class="accent-swatch" data-color="#F59E0B" style="background:#F59E0B" onclick="setAccentColor(this)"></div>
+                <div class="accent-swatch" data-color="#f43f5e" style="background:#f43f5e" onclick="setAccentColor(this)"></div>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Densidade</strong>
+                <span>Compacto ou confortável</span>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-ghost btn-sm" onclick="setDensity('compact')" id="densityCompact">Compacto</button>
+                <button class="btn btn-ghost btn-sm" onclick="setDensity('comfortable')" id="densityComfy">Confortável</button>
+              </div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Idioma / Language</strong>
+                <span>Interface language</span>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-ghost btn-sm" onclick="setLang('pt')">🇧🇷 PT</button>
+                <button class="btn btn-ghost btn-sm" onclick="setLang('en')">🇺🇸 EN</button>
+                <button class="btn btn-ghost btn-sm" onclick="setLang('it')">🇮🇹 IT</button>
+                <button class="btn btn-ghost btn-sm" onclick="setLang('zh')">🇨🇳 ZH</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pomodoro Settings -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title"><i data-lucide="timer"></i> Pomodoro</div>
+          </div>
+          <div class="settings-card-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Tempo de foco (min)</strong>
+                <span>Padrão: 25 minutos</span>
+              </div>
+              <input class="settings-input" id="pomoFocusInput" type="number" min="1" max="90" value="25" style="width:80px;min-width:unset;">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Tempo de pausa (min)</strong>
+                <span>Padrão: 5 minutos</span>
+              </div>
+              <input class="settings-input" id="pomoBreakInput" type="number" min="1" max="30" value="5" style="width:80px;min-width:unset;">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Sons</strong>
+                <span>Tocar som ao finalizar sessão</span>
+              </div>
+              <label class="toggle-switch">
+                <input type="checkbox" id="pomoSoundToggle" checked onchange="savePomoSettings()">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label"></div>
+              <button class="btn btn-primary btn-sm" onclick="savePomoSettings()">Salvar configurações</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Senha -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title"><i data-lucide="lock"></i> Senha</div>
+          </div>
+          <div class="settings-card-body">
+            <div class="settings-row">
+              <div class="settings-row-label"><strong>Senha atual</strong></div>
+              <input class="settings-input" id="curPw" type="password" placeholder="••••••••">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label"><strong>Nova senha</strong></div>
+              <input class="settings-input" id="newPw" type="password" placeholder="Nova senha">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label"><strong>Confirmar senha</strong></div>
+              <input class="settings-input" id="confPw" type="password" placeholder="Confirme">
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <div id="pwMsg" style="font-size:12px;min-height:16px;"></div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="changePassword()">Alterar senha</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dados -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title"><i data-lucide="database"></i> Dados</div>
+          </div>
+          <div class="settings-card-body">
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Exportar dados</strong>
+                <span>Baixar todos os seus dados em JSON</span>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="exportData()">⬇ Exportar</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-label">
+                <strong>Limpar todos os dados</strong>
+                <span>Hábitos, tarefas e aulas serão apagados</span>
+              </div>
+              <button class="btn btn-danger btn-sm" onclick="clearData()">🗑 Limpar tudo</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Perfis -->
+        <div class="settings-card">
+          <div class="settings-card-header">
+            <div class="settings-card-title"><i data-lucide="users"></i> Perfis de usuário</div>
+          </div>
+          <div class="user-manage-list" id="userManageList"></div>
+          <div style="padding: 14px 20px;">
+            <button class="btn btn-ghost btn-sm" onclick="logout()">+ Adicionar perfil</button>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /settingsView -->
+
+  </div><!-- /main-content -->
+</div><!-- /app -->
+
+<!-- MODAL — Hábito -->
+<div class="modal-overlay" id="habitModal">
+  <div class="modal">
+    <div class="modal-title"><i data-lucide="target"></i> Novo hábito</div>
+    <div class="mfield">
+      <label class="mlabel">Nome do hábito</label>
+      <input class="minput" id="habitName" placeholder="Ex: Estudar, Treino, Leitura..."
+             onkeydown="if(event.key==='Enter') addHabit()">
+    </div>
+    <div class="mfield">
+      <label class="mlabel">Ícone</label>
+      <div class="emoji-grid" id="emojiPicker">
+        <div class="eopt selected" data-e="sun"            onclick="pickEmoji(this)" title="Acordar cedo"   style="display:flex;align-items:center;justify-content:center"><i data-lucide="sun"></i></div>
+        <div class="eopt"          data-e="book-open"      onclick="pickEmoji(this)" title="Leitura"         style="display:flex;align-items:center;justify-content:center"><i data-lucide="book-open"></i></div>
+        <div class="eopt"          data-e="dumbbell"       onclick="pickEmoji(this)" title="Treino"          style="display:flex;align-items:center;justify-content:center"><i data-lucide="dumbbell"></i></div>
+        <div class="eopt"          data-e="globe"          onclick="pickEmoji(this)" title="Inglês"          style="display:flex;align-items:center;justify-content:center"><i data-lucide="globe"></i></div>
+        <div class="eopt"          data-e="gamepad-2"      onclick="pickEmoji(this)" title="Hobby"           style="display:flex;align-items:center;justify-content:center"><i data-lucide="gamepad-2"></i></div>
+        <div class="eopt"          data-e="clipboard-list" onclick="pickEmoji(this)" title="Tarefas"         style="display:flex;align-items:center;justify-content:center"><i data-lucide="clipboard-list"></i></div>
+        <div class="eopt"          data-e="moon"           onclick="pickEmoji(this)" title="Dormir cedo"     style="display:flex;align-items:center;justify-content:center"><i data-lucide="moon"></i></div>
+        <div class="eopt"          data-e="heart"          onclick="pickEmoji(this)" title="Estudar"         style="display:flex;align-items:center;justify-content:center"><i data-lucide="heart"></i></div>
+        <div class="eopt"          data-e="target"         onclick="pickEmoji(this)" title="Meta"            style="display:flex;align-items:center;justify-content:center"><i data-lucide="target"></i></div>
+        <div class="eopt"          data-e="pencil"         onclick="pickEmoji(this)" title="Escrever"        style="display:flex;align-items:center;justify-content:center"><i data-lucide="pencil"></i></div>
+        <div class="eopt"          data-e="activity"       onclick="pickEmoji(this)" title="Atividade"       style="display:flex;align-items:center;justify-content:center"><i data-lucide="activity"></i></div>
+        <div class="eopt"          data-e="coffee"         onclick="pickEmoji(this)" title="Café"            style="display:flex;align-items:center;justify-content:center"><i data-lucide="coffee"></i></div>
+      </div>
+    </div>
+    <div class="mactions">
+      <button class="mcancel" onclick="closeModal('habitModal')">Cancelar</button>
+      <button class="msave"   onclick="addHabit()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — Tarefa -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-title"><i data-lucide="check-square"></i> Nova tarefa</div>
+    <div class="mfield">
+      <label class="mlabel">Descrição</label>
+      <input class="minput" id="taskName" placeholder="Descreva a tarefa...">
+    </div>
+    <div class="mrow">
+      <div class="mfield">
+        <label class="mlabel">Categoria</label>
+        <select class="mselect" id="taskTag">
+          <option value="mat">Matéria</option>
+          <option value="prazo">Prazo</option>
+          <option value="proj">Projeto</option>
+          <option value="estudo">Estudo</option>
+        </select>
+      </div>
+      <div class="mfield">
+        <label class="mlabel">Data</label>
+        <input class="minput" id="taskDate" type="date">
+      </div>
+    </div>
+    <div class="mrow">
+      <div class="mfield">
+        <label class="mlabel">Status</label>
+        <select class="mselect" id="taskStatus">
+          <option value="pendente">Não iniciada</option>
+          <option value="fazendo">Fazendo</option>
+          <option value="done">Concluída</option>
+        </select>
+      </div>
+      <div class="mfield">
+        <label class="mlabel">Prioridade</label>
+        <select class="mselect" id="taskPriority">
+          <option value="">Normal</option>
+          <option value="urgent">Urgente</option>
+        </select>
+      </div>
+    </div>
+    <div class="mactions">
+      <button class="mcancel" onclick="closeModal('taskModal')">Cancelar</button>
+      <button class="msave"   onclick="addTask()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — Aula -->
+<div class="modal-overlay" id="eventModal">
+  <div class="modal">
+    <div class="modal-title"><i data-lucide="calendar-days"></i> Nova aula</div>
+    <div class="mfield">
+      <label class="mlabel">Nome da matéria</label>
+      <input class="minput" id="evName" placeholder="Ex: Cálculo II, Física..."
+             onkeydown="if(event.key==='Enter') addEvent()">
+    </div>
+    <div class="mrow">
+      <div class="mfield">
+        <label class="mlabel">Dia da semana</label>
+        <select class="mselect" id="evDay">
+          <option value="0">Segunda-feira</option>
+          <option value="1">Terça-feira</option>
+          <option value="2">Quarta-feira</option>
+          <option value="3">Quinta-feira</option>
+          <option value="4">Sexta-feira</option>
+        </select>
+      </div>
+      <div class="mfield" id="evSlotField">
+        <label class="mlabel">Horário</label>
+        <select class="mselect" id="evSlot">
+          <option value="0">07:00 – 08:40</option>
+          <option value="1">08:50 – 10:30</option>
+          <option value="2">10:40 – 12:20</option>
+          <option value="3">13:30 – 15:10</option>
+          <option value="4">15:20 – 17:00</option>
+          <option value="5">17:10 – 18:50</option>
+          <option value="6">19:00 – 20:40</option>
+          <option value="7">20:50 – 22:30</option>
+        </select>
+      </div>
+    </div>
+    <div class="mfield" style="display:flex;align-items:center;gap:10px;margin-bottom:4px;">
+      <input type="checkbox" id="evUseCustomTime" onchange="toggleCustomTimeFields()" style="width:auto;accent-color:var(--accent);cursor:pointer;">
+      <label class="mlabel" style="margin:0;cursor:pointer;" for="evUseCustomTime">Horário personalizado</label>
+    </div>
+    <div class="mrow" id="evCustomTimeField" style="display:none;">
+      <div class="mfield">
+        <label class="mlabel">Início</label>
+        <input class="minput" id="evCustomStart" type="time" value="08:00">
+      </div>
+      <div class="mfield">
+        <label class="mlabel">Fim</label>
+        <input class="minput" id="evCustomEnd" type="time" value="09:30">
+      </div>
+    </div>
+    <div class="mfield">
+      <label class="mlabel">Cor</label>
+      <div class="ev-color-row" id="evColorPicker">
+        <div class="ev-color selected" data-c="rgba(13,215,129,0.18)"  data-b="#0DD781" style="background:#0DD781" onclick="pickEvColor(this)"></div>
+        <div class="ev-color"          data-c="rgba(0,201,167,0.18)"   data-b="#00c9a7" style="background:#00c9a7" onclick="pickEvColor(this)"></div>
+        <div class="ev-color"          data-c="rgba(255,127,127,0.18)" data-b="#ff7f7f" style="background:#ff7f7f" onclick="pickEvColor(this)"></div>
+        <div class="ev-color"          data-c="rgba(255,184,77,0.18)"  data-b="#ffb84d" style="background:#ffb84d" onclick="pickEvColor(this)"></div>
+        <div class="ev-color"          data-c="rgba(180,100,255,0.18)" data-b="#b464ff" style="background:#b464ff" onclick="pickEvColor(this)"></div>
+        <div class="ev-color"          data-c="rgba(100,180,255,0.18)" data-b="#64b4ff" style="background:#64b4ff" onclick="pickEvColor(this)"></div>
+      </div>
+    </div>
+    <div class="mactions">
+      <button class="mcancel" onclick="closeModal('eventModal')">Cancelar</button>
+      <button class="msave"   onclick="addEvent()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL — Pomodoro Settings -->
+<div class="modal-overlay" id="pomoSettingsModal">
+  <div class="modal" style="max-width:360px;">
+    <div class="modal-title"><i data-lucide="timer"></i> Configurar Pomodoro</div>
+    <div class="mfield">
+      <label class="mlabel">Tempo de foco (minutos)</label>
+      <input class="minput" id="pomoFocusModal" type="number" min="1" max="90" value="25">
+    </div>
+    <div class="mfield">
+      <label class="mlabel">Tempo de pausa (minutos)</label>
+      <input class="minput" id="pomoBreakModal" type="number" min="1" max="30" value="5">
+    </div>
+    <div class="mfield" style="display:flex;align-items:center;gap:12px;">
+      <label class="mlabel" style="margin:0;">Sons ao finalizar</label>
+      <label class="toggle-switch" style="margin-left:auto;">
+        <input type="checkbox" id="pomoSoundModal" checked>
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="mactions">
+      <button class="mcancel" onclick="closeModal('pomoSettingsModal')">Cancelar</button>
+      <button class="msave"   onclick="applyPomoSettings()">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<!-- Particle burst container -->
+<div id="particleContainer" style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9998;"></div>
+
+
+<!-- SHORTCUTS PANEL -->
+<div class="shortcuts-panel" id="shortcutsPanel">
+  <div class="shortcuts-header">
+    <span><i data-lucide="keyboard"></i> Atalhos de teclado</span>
+    <button class="shortcuts-close" onclick="toggleShortcutsPanel()">✕</button>
+  </div>
+  <div class="shortcuts-list">
+    <div class="shortcut-item"><kbd>?</kbd><span>Abrir/fechar atalhos</span></div>
+    <div class="shortcut-item"><kbd>H</kbd><span>Novo hábito</span></div>
+    <div class="shortcut-item"><kbd>T</kbd><span>Nova tarefa</span></div>
+    <div class="shortcut-item"><kbd>P</kbd><span>Iniciar/Pausar Pomodoro</span></div>
+    <div class="shortcut-item"><kbd>1 – 5</kbd><span>Navegar pelas views</span></div>
+    <div class="shortcut-item"><kbd>Shift+Enter</kbd><span>Tarefa urgente</span></div>
+    <div class="shortcut-item"><kbd>Esc</kbd><span>Fechar modal/painel</span></div>
+  </div>
+</div>
+
+<script>
+// PWA install prompt
+let _deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  _deferredInstall = e;
+  if (!localStorage.getItem('pwa_hint_dismissed')) setTimeout(showPwaHint, 3500);
+});
+function showPwaHint() {
+  if (document.getElementById('pwaHint')) return;
+  const el = document.createElement('div');
+  el.id = 'pwaHint'; el.className = 'pwa-hint';
+  el.innerHTML = '<span style="font-size:20px">📱</span>'
+    + '<span>Instale o Atlas Academy no dispositivo!</span>'
+    + '<button onclick="installPwa()" style="padding:5px 12px;border-radius:6px;background:var(--accent);border:none;color:#001c10;font-weight:700;font-size:11px;cursor:pointer;margin-left:4px;white-space:nowrap;">Instalar</button>'
+    + '<button onclick="dismissPwaHint()" style="margin-left:4px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;">✕</button>';
+  document.body.appendChild(el);
+}
+function installPwa() { if (_deferredInstall) { _deferredInstall.prompt(); dismissPwaHint(); } }
+function dismissPwaHint() { localStorage.setItem('pwa_hint_dismissed','1'); document.getElementById('pwaHint')?.remove(); }
+</script>
+
+<script src="bottom-nav.js"></script>
+<script src="script.js"></script>
+<script src="dashboard-customize.js"></script>
+</body>
+</html>
